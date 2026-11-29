@@ -1,0 +1,68 @@
+name: NetGuardAI CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Validate notebook format
+        run: |
+          pip install nbformat
+          python -c "
+          import nbformat, glob
+          for nb_path in glob.glob('notebooks/*.ipynb'):
+              print(f'Validating {nb_path}...')
+              with open(nb_path) as f:
+                  nb = nbformat.read(f, as_version=4)
+              print(f'  OK - {len(nb.cells)} cells')
+          print('All notebooks valid.')
+          "
+
+  check-imports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: pip install numpy pandas scikit-learn scipy joblib
+      - name: Check critical imports
+        run: |
+          python -c "
+          import numpy, pandas, sklearn, scipy, joblib
+          print('All critical imports OK')
+          "
+
+  test-inference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: pip install numpy pandas scikit-learn scipy joblib pytest
+      - name: Run unit tests
+        run: pytest tests/ -v --tb=short
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install flake8
+        run: pip install flake8
+      - name: Run linter
+        run: flake8 tests/ --max-line-length=120 --ignore=E501,W503
