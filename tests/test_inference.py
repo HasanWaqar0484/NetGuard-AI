@@ -7,10 +7,8 @@ without requiring the full trained model or dataset.
 import numpy as np
 import pandas as pd
 import pytest
-from unittest.mock import MagicMock, patch
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import MinMaxScaler
-import json
 import hashlib
 
 
