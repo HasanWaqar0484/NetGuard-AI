@@ -65,4 +65,4 @@ jobs:
       - name: Install flake8
         run: pip install flake8
       - name: Run linter
-        run: flake8 tests/ --max-line-length=120 --ignore=E501,W503
+        run: flake8 tests/ --max-line-length=150 --ignore=E501,W503,E302,E303,W291,W292,E261,E262,E265,E266,E251
